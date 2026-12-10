@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quarry 40: option 2, the shape that pulls you down</title>
+<link rel="icon" href="assets/q.svg">
+<link rel="preload" href="assets/InstrumentSans-Medium.woff2" as="font" crossorigin>
+<link rel="stylesheet" href="assets/quarry.css">
+<style>
+h1,p{margin:0}
+
+/* The section is taller than the screen. The photograph's tail runs on past the fold. */
+.crisp-header{--pad:clamp(20px,2.8vw,48px);--view:max(100svh,600px);position:relative;height:var(--tall,150svh);background:var(--chalk);overflow:hidden}
+.crisp-header.is--loading{height:var(--view)}
+.crisp-header.is--hidden{visibility:hidden}
+
+/* ---------- the photograph, cropped by the Q enlarged until it runs off the screen ---------- */
+.stage{position:absolute;inset:0 0 auto;height:var(--tall,150svh)}
+.crisp-header__slider{position:absolute;inset:0;display:grid;overflow:hidden;clip-path:var(--q)}
+.crisp-header.is--loading .crisp-header__slider{visibility:hidden}
+.crisp-header__slider-slide{grid-area:1/1;position:relative;overflow:hidden;visibility:hidden;will-change:transform}
+.crisp-header__slider-slide.is--current{visibility:inherit}
+.crisp-header__slider-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+img[src*="live"]{object-position:62% 50%}
+img[src*="develop"]{object-position:56% 50%}
+img[src*="care"]{object-position:40% 50%}
+img[src*="restore"]{object-position:44% 50%}
+
+/* Logo and menu corners take the same cut */
+.corner{--c:30px;--a:calc(var(--c) * .81);--b:calc(var(--c) * .65);--d:calc(var(--c) * .145);--e:calc(var(--c) * .04)}
+.corner.l{clip-path:polygon(0 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--e)) calc(100% - var(--a)),calc(100% - var(--d)) calc(100% - var(--b)),calc(100% - var(--b)) calc(100% - var(--d)),calc(100% - var(--a)) calc(100% - var(--e)),calc(100% - var(--c)) 100%,0 100%)}
+.corner.r{clip-path:polygon(0 0,100% 0,100% 100%,var(--c) 100%,var(--a) calc(100% - var(--e)),var(--b) calc(100% - var(--d)),var(--d) calc(100% - var(--b)),var(--e) calc(100% - var(--a)),0 calc(100% - var(--c)))}
+
+/* ---------- the words: nothing else on the first screen ---------- */
+.fold{position:absolute;inset:0 0 auto;height:var(--view);pointer-events:none}
+.words{position:absolute;left:0;bottom:0;padding:clamp(22px,4vh,44px) var(--pad) clamp(26px,5vh,52px);pointer-events:auto}
+h1{width:max-content;font:500 clamp(36px,min(4.9vw,9.4vh),104px)/1.02 "Instrument Sans",Arial,sans-serif;letter-spacing:-.035em}
+h1 span{display:block}
+.sub{margin-top:.8em;font-size:clamp(16px,1.2vw,19px);line-height:1.45;color:var(--moss)}
+.act{display:flex;align-items:center;gap:20px clamp(22px,2.2vw,36px);margin-top:clamp(18px,3vh,30px)}
+.dots{display:flex;margin-left:-4px}
+.dots button{appearance:none;border:0;background:none;padding:0;width:24px;height:44px;display:grid;place-items:center;cursor:pointer;color:inherit}
+.dots button::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.24;transition:opacity .4s}
+.dots button:hover::before{opacity:.6}
+.dots .is--current::before{opacity:1}
+.dots button:focus-visible{outline-offset:-4px}
+
+/* ---------- opening, after Osmo Supply's Crisp Loading Animation ---------- */
+.crisp-loader{display:none;position:absolute;inset:0 0 auto;height:var(--view);justify-content:center;align-items:center;overflow:hidden;font-size:clamp(12px,1.1vw,20px)}
+.is--loading .crisp-loader{display:flex}
+.crisp-loader__wrap{position:relative;display:flex;justify-content:center;align-items:center}
+.crisp-loader__groups{position:relative;overflow:hidden}
+.crisp-loader__group{position:relative;display:flex;justify-content:center;align-items:center}
+.crisp-loader__group.is--relative{left:100%}
+.crisp-loader__group.is--duplicate{position:absolute}
+.crisp-loader__single{padding:0 1em}
+.crisp-loader__media{width:10em;height:10em;display:flex;justify-content:center;align-items:center;position:relative}
+/* the passing pictures stay small and square, with a little corner notched out */
+.crisp-loader__media img{--c:1.5em;width:10em;height:10em;flex:none;object-fit:cover}
+.crisp-loader__media.is--scaling img{width:100%;height:100%;clip-path:var(--q-loader)}
+.crisp-loader__fade{position:absolute;top:-1px;left:-1px;width:5em;height:calc(100% + 2px);pointer-events:none;background-image:linear-gradient(90deg,#f4f1f1 20%,#f4f1f100)}
+.crisp-loader__fade.is--duplicate{left:auto;right:-1px;transform:scaleX(-1)}
+.year-at{position:absolute;left:50%;top:calc(50% + 5em + 20px);transform:translateX(-50%)}
+.year{display:flex;height:1.2em;overflow:hidden;font:500 14px/1.2 "Instrument Sans",Arial,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.year i{display:block;height:1.2em;font-style:normal;text-align:center}
+
+@media (max-width:820px){
+  .crisp-header{--view:max(100svh,560px)}
+  h1{font-size:clamp(36px,10.6vw,72px)}
+  h1 b{display:block}
+  .act{flex-direction:column;align-items:flex-start;gap:10px;margin-top:20px}
+  .words{padding-bottom:18px}
+  .dots{margin-left:-8px}
+}
+h1 b{font-weight:inherit}
+@media (max-width:374px){.sub{max-width:12em}}
+</style>
+</head>
+<body>
+<main>
+<section class="crisp-header is--loading is--hidden" aria-label="Quarry Architects, 40 years">
+  <div class="stage">
+    <div class="crisp-header__slider">
+      <div class="crisp-header__slider-slide is--current"><img src="assets/live.webp" alt="Timber and brick house in Guildford beside a long pool" draggable="false"></div>
+      <div class="crisp-header__slider-slide"><img src="assets/learn.webp" alt="New Barn School, a timber building with a covered way through its gable" draggable="false"></div>
+      <div class="crisp-header__slider-slide"><img src="assets/develop.webp" alt="Welland House, brick apartments in Guildford with the lights on at dusk" draggable="false"></div>
+      <div class="crisp-header__slider-slide"><img src="assets/care.webp" alt="Young Epilepsy homes, a long tiled roof over tall windows" draggable="false"></div>
+      <div class="crisp-header__slider-slide"><img src="assets/restore.webp" alt="Stone estate cottage with carved gables" draggable="false"></div>
+    </div>
+  </div>
+
+  <div class="crisp-loader" aria-hidden="true">
+    <div class="crisp-loader__wrap">
+      <div class="crisp-loader__groups">
+        <div class="crisp-loader__group is--duplicate">
+          <div class="crisp-loader__single"><div class="crisp-loader__media"><img class="q-corner" src="assets/care-m.webp" alt=""></div></div>
+          <div class="crisp-loader__single"><div class="crisp-loader__media"><img class="q-corner" src="assets/restore-m.webp" alt=""></div></div>
+          <div class="crisp-loader__single"><div class="crisp-loader__media"><img class="q-corner" src="assets/rectory-m.webp" alt=""></div></div>
+          <div class="crisp-loader__single"><div class="crisp-loader__media"><img class="q-corner" src="assets/university-m.webp" alt=""></div></div>
+          <div class="crisp-loader__single"><div class="crisp-loader__media"><img class="q-corner" src="assets/barn-m.webp" alt=""></div></div>
+        </div>
+        <div class="crisp-loader__group is--relative">
+          <div class="crisp-loader__single"><div class="crisp-loader__media"><img class="q-corner" src="assets/care-m.webp" alt=""></div></div>
+          <div class="crisp-loader__single"><div class="crisp-loader__media"><img class="q-corner" src="assets/restore-m.webp" alt=""></div></div>
+          <div class="crisp-loader__single"><div class="crisp-loader__media is--scaling"><img src="assets/live.webp" alt=""></div></div>
+          <div class="crisp-loader__single"><div class="crisp-loader__media"><img class="q-corner" src="assets/learn-m.webp" alt=""></div></div>
+          <div class="crisp-loader__single"><div class="crisp-loader__media"><img class="q-corner" src="assets/develop-m.webp" alt=""></div></div>
+        </div>
+      </div>
+      <div class="crisp-loader__fade"></div>
+      <div class="crisp-loader__fade is--duplicate"></div>
+    </div>
+    <div class="year-at"><div class="year"></div></div>
+  </div>
+
+  <a href="https://wearequarry.com/" class="corner l" aria-label="Quarry Architects home"><img src="assets/logo.svg" alt="" width="928" height="254"></a>
+  <!-- Stand-in for the menu that is already on the live site -->
+  <span class="corner r" aria-hidden="true"><span class="burger"><i></i><i></i><i></i></span></span>
+
+  <div class="fold">
+    <div class="words">
+      <h1><span>Build with <b>40 years</b></span> <span>behind you.</span></h1>
+      <p class="sub">Architects in Guildford since 1987.</p>
+      <div class="act">
+        <p class="cta"><a class="btn q-corner" href="https://wearequarry.com/contact">Talk to an architect</a></p>
+        <div class="dots" role="group" aria-label="Choose a building">
+          <button class="is--current" aria-current="true" aria-label="Private house, Guildford"></button>
+          <button aria-label="New Barn School"></button>
+          <button aria-label="Welland House, Guildford"></button>
+          <button aria-label="Young Epilepsy homes"></button>
+          <button aria-label="Estate cottage"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/CustomEase.min.js"></script>
+<script>
+const header = document.querySelector('.crisp-header');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SHOW = 7;            // seconds each photograph stays before the next one
+const clamp = (lo, hi, v) => Math.max(lo, Math.min(hi, v));
+const mix = (a, b, t) => a + (b - a) * t;
+
+/* ---------- the crop ----------
+   One outline, taken from the lower half of the logo's Q: the 45 degree cut on the left,
+   the flat base, then the tail dropping away to the right. Everything is in pixels.
+   left, cut   where the left cut starts and how big it is
+   base        height of the flat edge
+   run, slope  where the tail leaves the base and how steeply it falls
+   bend        how soft that turn is
+   notch       size of the small cut top right, only there while the picture is small */
+function outline(w, { left, cut, base, run, slope, bend, notch }) {
+  const n = v => v.toFixed(2), p = (x, y) => n(x) + ' ' + n(y);
+  const l = k => left + cut * k, b = k => base - cut * k;              // left cut, at the logo's proportions
+  const r = k => w - notch * k, t = k => notch * k;                    // top right cut, same proportions
+  const len = Math.hypot(1, slope), tx = bend / len, ty = bend * slope / len;
+  const reach = Math.max(w, run + tx) + 1;
+  return `path("M${p(left, 0)}L${p(r(1), 0)}C${p(r(.868), 0)} ${p(r(.742), t(.052))} ${p(r(.649), t(.145))}` +
+    `L${p(r(.145), t(.649))}C${p(r(.052), t(.742))} ${p(w, t(.868))} ${p(w, t(1))}` +
+    `L${p(reach, t(1))}L${p(reach, base + slope * (reach - run))}L${p(run + tx, base + ty)}` +
+    `C${p(run + tx * .45, base + ty * .45)} ${p(run - bend * .45, base)} ${p(run - bend, base)}L${p(l(1), base)}` +
+    `C${p(l(.868), base)} ${p(l(.742), b(.052))} ${p(l(.649), b(.145))}L${p(l(.145), b(.649))}C${p(l(.052), b(.742))} ${p(left, b(.868))} ${p(left, b(1))}Z")`;
+}
+
+let W, H, tall, hero;
+function measure() {
+  W = header.clientWidth;
+  H = header.querySelector('.fold').offsetHeight;
+  const narrow = W <= 820;
+  const line = header.querySelector('h1').offsetLeft + header.querySelector('h1').offsetWidth;
+  const base = H - header.querySelector('.words').offsetHeight;
+  const bend = W * (narrow ? .1 : .07);
+  const run = narrow ? Math.max(W * .66, line + bend * .4) : Math.max(W * .47, line + bend * .6);
+  // aim the tail at a point half a screen below the fold (a little less on a phone, where it has to fall more steeply)
+  const slope = clamp(.726, narrow ? 3.6 : 1.25, (H * (narrow ? 1.18 : 1.5) - base) / (W - run));
+  tall = Math.ceil(Math.max(H, base + slope * (W - run)));
+  hero = { left: -W * .07, cut: W * .22, base, run, slope, bend, notch: 0 };
+  header.style.setProperty('--tall', tall + 'px');
+  scrolled();
+}
+// the cut on the left opens as you scroll, so the shape keeps changing on the way down
+function scrolled() {
+  const t = still || tall <= H ? 0 : clamp(0, 1, scrollY / (tall - H));
+  header.style.setProperty('--q', outline(W, { ...hero, left: mix(hero.left, 0, t), cut: mix(hero.cut, W * .34, t) }));
+}
+// the opening: a small square with two notched corners, becoming the hero crop as it grows
+function grow(w, h, t, notch) {
+  const e = t * t * (3 - 2 * t), k = w / W;
+  header.style.setProperty('--q-loader', outline(w, {
+    left: mix(0, hero.left * k, e), cut: mix(notch, hero.cut * k, e),
+    base: mix(h, hero.base * h / tall, e), run: mix(w, hero.run * k, e),
+    slope: hero.slope * (h / tall) / k, bend: mix(0, hero.bend * k, e), notch: mix(notch, 0, e)
+  }));
+}
+addEventListener('resize', measure);
+addEventListener('scroll', () => requestAnimationFrame(scrolled), { passive: true });
+
+/* ---------- the year: four small rolling digits, each carrying into the next ---------- */
+function initYear(el) {
+  const columns = [1000, 100, 10, 1].map(unit => {
+    const col = document.createElement('span');
+    col.innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<i>${n}</i>`).join('');
+    el.append(col);
+    return { col, unit };
+  });
+  return value => {
+    let carry = value % 1;
+    for (const { col, unit } of [...columns].reverse()) {
+      const digit = Math.floor(value / unit) % 10;
+      col.style.transform = `translateY(${-(digit + carry) * 1.2}em)`;
+      carry = digit === 9 ? carry : 0;
+    }
+  };
+}
+
+/* ---------- opening ---------- */
+function opening(done) {
+  const loader = header.querySelector('.crisp-loader'), yearEl = header.querySelector('.year');
+  const media = header.querySelectorAll('.crisp-loader__media'), lead = header.querySelector('.is--scaling');
+  const small = lead.offsetWidth, notch = small * .15;
+  const crop = () => grow(lead.offsetWidth, lead.offsetHeight, clamp(0, 1, (lead.offsetWidth - small) / (W - small)), notch);
+  const setYear = initYear(yearEl), year = { value: 1987 };
+  setYear(1987);
+  crop();
+
+  const tl = gsap.timeline({ defaults: { ease: 'expo.inOut' }, onComplete: done });
+  tl.set('.corner, .words', { autoAlpha: 0 }, 0);
+  tl.fromTo('.crisp-loader__group > *', { xPercent: 500 }, { xPercent: -500, duration: 2.5, stagger: .05 }, 0);
+  tl.from(yearEl, { opacity: 0, duration: .4, ease: 'none' }, 0);
+  tl.to(year, { value: 2027, duration: 2.6, ease: 'power2.inOut', onUpdate: () => setYear(year.value) }, .35);
+  tl.add('open', 3.1);
+  tl.to(yearEl, { opacity: 0, duration: .5, ease: 'power1.inOut' }, 'open');
+  tl.to(media, { width: () => W, height: () => tall, duration: 2, onUpdate: crop }, 'open');
+  tl.to(loader, { height: () => tall, duration: 2 }, 'open');
+  // the words arrive together, as one quiet fade
+  tl.to('.corner, .words', { autoAlpha: 1, duration: .9, ease: 'power1.inOut' }, 'open+=1.55');
+}
+
+/* ---------- one photograph at a time ---------- */
+function slideshow() {
+  const slides = [...header.querySelectorAll('.crisp-header__slider-slide')], inner = slides.map(s => s.firstElementChild);
+  const dots = [...header.querySelectorAll('.dots button')];
+  let current = 0, moving = false, auto = !still, timer;
+
+  function go(next, direction) {
+    if (moving || next === current) return;
+    const previous = current; current = next; moving = true;
+    slides[next].classList.add('is--current');
+    dots.forEach((d, i) => { d.classList.toggle('is--current', i === next); d.setAttribute('aria-current', i === next); });
+    gsap.timeline({
+      defaults: { duration: still ? 0 : 1.5, ease: 'slideshow-wipe' },
+      onComplete() { slides[previous].classList.remove('is--current'); moving = false; queue(); }
+    })
+      .to(slides[previous], { xPercent: -direction * 100 }, 0)
+      .to(inner[previous], { xPercent: direction * 75 }, 0)
+      .fromTo(slides[next], { xPercent: direction * 100 }, { xPercent: 0 }, 0)
+      .fromTo(inner[next], { xPercent: -direction * 75 }, { xPercent: 0 }, 0);
+  }
+  function queue() {
+    clearTimeout(timer);
+    if (auto) timer = setTimeout(() => document.hidden || header.querySelector('.words').contains(document.activeElement) ? queue() : go((current + 1) % slides.length, 1), SHOW * 1000);
+  }
+  // choosing a photograph stops them changing on their own
+  dots.forEach((d, i) => d.addEventListener('click', () => { auto = false; clearTimeout(timer); go(i, i > current ? 1 : -1); }));
+  return queue;
+}
+
+document.fonts.ready.then(() => {
+  measure();
+  const finish = () => { header.classList.remove('is--loading'); measure(); };
+  header.classList.remove('is--hidden');
+  if (!window.gsap) return finish();     // if the animation library cannot load, show the finished page
+  gsap.registerPlugin(CustomEase);
+  CustomEase.create('slideshow-wipe', '0.625, 0.05, 0, 1');
+  const start = slideshow();
+  if (still || scrollY > 0) { finish(); return start(); }
+  opening(() => { finish(); start(); });
+});
+</script>
+</body>
+</html>
