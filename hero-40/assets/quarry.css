@@ -26,16 +26,8 @@ body{margin:0;background:var(--chalk);color:var(--carbon);font-family:Inter,Aria
 .cta{display:flex;align-items:center;gap:28px;margin:0;font:500 16px/1 "Instrument Sans",Arial,sans-serif;white-space:nowrap}
 .cta a{color:inherit}
 .cta .btn{--c:18px;display:inline-block;padding:20px 30px;background:var(--carbon);color:var(--chalk);text-decoration:none;transition:--c .35s cubic-bezier(.3,0,.1,1),background-color .25s}
-/* The button is the whole Q: the block missing top left, then the two angled cuts */
-.cta .btn{--nx:calc(var(--c) * .78);--ny:calc(var(--c) * .9);clip-path:polygon(
-  var(--nx) 0,
-  calc(100% - var(--c)) 0,calc(100% - var(--a)) var(--e),calc(100% - var(--b)) var(--d),
-  calc(100% - var(--d)) var(--b),calc(100% - var(--e)) var(--a),100% var(--c),
-  100% 100%,
-  var(--c) 100%,var(--a) calc(100% - var(--e)),var(--b) calc(100% - var(--d)),
-  var(--d) calc(100% - var(--b)),var(--e) calc(100% - var(--a)),0 calc(100% - var(--c)),
-  0 var(--ny),var(--nx) var(--ny)
-)}
+/* The button takes one detail from the Q: the small block missing from its top left corner */
+.cta .btn{--nx:calc(var(--c) * .78);--ny:calc(var(--c) * .9);clip-path:polygon(var(--nx) 0,100% 0,100% 100%,0 100%,0 var(--ny),var(--nx) var(--ny))}
 .cta .btn:hover,.cta .btn:focus-visible{--c:23px}
 .cta .btn:focus-visible{outline:0;background:var(--moss);text-decoration:underline;text-underline-offset:.3em}
 .cta .more{padding:14px 0;text-underline-offset:.3em;text-decoration-thickness:1px}
@@ -44,7 +36,8 @@ body{margin:0;background:var(--chalk);color:var(--carbon);font-family:Inter,Aria
 /* Logo and menu sit in corners cut out of the photograph */
 .corner{position:absolute;z-index:5;top:0;background:var(--chalk);display:flex;align-items:center;height:clamp(68px,6vw,88px)}
 .corner.l{left:0;padding:0 clamp(24px,2.4vw,38px) 0 var(--pad)}
-.corner.r{right:0;padding:0 calc(var(--pad) - 10px) 0 clamp(10px,1vw,16px)}
+/* the menu is a plain black square, no cut */
+.corner.r{right:0;width:clamp(68px,6vw,88px);justify-content:center;background:var(--carbon);color:var(--chalk)}
 .corner img{display:block;width:clamp(118px,10.1vw,150px);height:auto}
 .burger{display:grid;gap:7px;width:44px;height:44px;place-content:center}
 .burger i{display:block;width:24px;height:2px;background:currentColor}
