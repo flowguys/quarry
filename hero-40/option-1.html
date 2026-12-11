@@ -7,7 +7,7 @@
 <title>Quarry 40: option 1, forty years in the Q</title>
 <link rel="icon" href="assets/q.svg">
 <link rel="preload" href="assets/InstrumentSans-Medium.woff2" as="font" crossorigin>
-<link rel="preload" href="assets/years/1987.webp" as="image">
+<link rel="preload" href="assets/1987.webp" as="image">
 <link rel="stylesheet" href="assets/quarry.css">
 <style>
 h1,p{margin:0}
@@ -21,14 +21,12 @@ button{appearance:none;border:0;background:none;color:inherit;font:inherit;text-
 .b.on{z-index:1;opacity:1;visibility:visible;transition:opacity 1.8s ease-in-out,visibility 0s}
 .b img{width:100%;height:100%;display:block;object-fit:cover;object-position:var(--at,50% 50%)}
 
-/* ---------- opening: a small Q in the middle of an empty page, one photograph a year inside it ---------- */
-.opening{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
-.lens{position:absolute;overflow:hidden;opacity:0}
-.lens img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
-.lens img.on{visibility:visible}
-.mark{position:absolute;left:0;top:0;opacity:0;overflow:visible;transform-origin:0 0;fill:var(--carbon)}
-.mark .tail{display:none}
-.year{position:absolute;left:0;right:0;text-align:center;opacity:0;font:500 14px/1.2 "Instrument Sans",Arial,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+/* ---------- opening: the interlocked 40 drawn as a fine line, then filled with photographs ---------- */
+.opening{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden;background:var(--chalk)}
+.opening svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.opening .words{position:absolute;left:0;top:0;margin:0;white-space:nowrap;font:500 30px/1 "Instrument Sans",Arial,sans-serif;letter-spacing:-.02em;color:var(--carbon);font-variant-numeric:tabular-nums;opacity:0}
+.opening .words span{display:inline-block;opacity:0}
+.opening text{font:500 14px "Instrument Sans",Arial,sans-serif;fill:var(--carbon);letter-spacing:.04em;font-variant-numeric:tabular-nums;opacity:0}
 
 /* ---------- the words ---------- */
 .band{position:relative;padding:clamp(20px,3.2vh,32px) var(--pad) 0}
@@ -104,35 +102,21 @@ h1 span{white-space:nowrap}
   </div>
 
   <div class="opening" aria-hidden="true">
-    <div class="lens q-corner"></div>
-    <!-- "40" drawn with the strokes and cuts of the logo's Q. The photographs run inside the 0.
-         At 2027 the 4 goes, the 0 gains the Q's tail, and only then does it turn orange. -->
-    <svg class="mark" viewBox="0 0 373.3 224">
-      <path class="four" d="M0 0H29.7V98.3H100.6V0H130.3V98.3H160V128H130.3V197.7H100.6V128H29.7c-3.93 0-7.67-1.53-10.43-4.3L4.3 108.73c-2.76-2.76-4.3-6.5-4.3-10.43Z"/>
-      <g transform="translate(186 0)">
-        <path d="M187.3,48.4v98.8h-29.7V58.9c0-4.8-1.9-9.4-5.3-12.8L141.2,35c-3.4-3.4-8-5.3-12.8-5.3H43.7V0h95.2c6.4,0,12.5,2.5,17,7l24.4,24.4C184.8,35.9,187.3,42,187.3,48.4z"/>
-        <path class="zero" d="M187.3,197.7H48.4c-6.4,0-12.5-2.5-17-7L7,166.4c-4.5-4.5-7-10.6-7-17V50.6h29.7v88.3c0,4.8,1.9,9.4,5.3,12.8l11.1,11.1c3.4,3.4,8,5.3,12.8,5.3H187.3ZM157.6,146.7H187.3V168.6H157.6Z"/>
-        <path class="tail" d="M187.3,199.8L169.7,224l-31.4-22.8c-3.1-2.2-6.8-3.5-10.6-3.5H48.4c-6.4,0-12.5-2.5-17-7L7,166.4c-4.5-4.5-7-10.6-7-17V50.6h29.7v88.3c0,4.8,1.9,9.4,5.3,12.8l11.1,11.1c3.4,3.4,8,5.3,12.8,5.3h81c2.5,0,5,0.8,7.1,2.3L187.3,199.8z"/>
-      </g>
-    </svg>
-    <div class="year">1987</div>
+    <!-- The interlocked 40 from the Instagram grid, drawn with the strokes and cuts of the logo's Q:
+         the foot of the 4 stands in the 0's missing top left corner. Built by the script below. -->
+    <svg></svg>
+    <p class="words"></p>
   </div>
 </section>
 
 <script>
 (() => {
-  /* One photograph per year: assets/years/1987.webp to 2026.webp. To change a year, replace its file.
-     2027 is the hero photograph, and the only one that opens up. */
-  const FROM = 1987, TO = 2027;
-  const RUN = 2800;        // ms to go from 1987 to 2027, at an even pace
-  const HOLD = 450;        // ms to rest on 2027 before it moves
-  const MOVE = 1100;       // ms for the 40 to reach the logo, turning into the Q on the way
-  const OPEN = 1500;       // ms for the last photograph to open
-  const MARK = 196;        // width of the Q in pixels
+  /* The opening: the 4 holds a photograph from 1987 (assets/1987.webp), the 0 holds the hero photograph,
+     which is the first building of the slideshow. */
   const SLIDE = 7500;      // ms per building afterwards
 
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const hero = $('#hero'), stage = $('.stage'), opening = $('.opening'), lens = $('.lens'), mark = $('.mark'), year = $('.year');
+  const hero = $('#hero'), stage = $('.stage'), opening = $('.opening');
   const slides = $$('.b'), tabs = $$('.tab'), pause = $('.pause');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -151,9 +135,31 @@ h1 span{white-space:nowrap}
     await load(i);
     if (t !== ticket) return;
     at = i; spent = 0;
+    if (mask && i !== 0) bleed();
     slides.forEach((s, k) => s.classList.toggle('on', k === i));
     tabs.forEach((b, k) => b.setAttribute('aria-current', k === i));
     load((i + 1) % slides.length);
+  }
+  /* After the opening, the first building is seen through the Q until the first change of
+     building, when it bleeds out from the Q to fill the frame. mask is the Q's box in the frame. */
+  let mask = null;
+  const MASK = ['Image', 'Size', 'Position', 'Repeat'];
+  const paint = (m, r) => {   // r: how far the soft bleed reaches past the middle of the Q, or null for none
+    const w = stage.clientWidth, h = stage.clientHeight, F = Math.max(w, h) * .3;
+    const cx = m.x + m.w / 2, cy = m.y + m.h / 2, o = r + F;
+    const glow = r === null ? 'linear-gradient(transparent, transparent)'
+      : r >= 0 ? `radial-gradient(circle at ${cx}px ${cy}px, #000 ${r}px, transparent ${o}px)`
+      : `radial-gradient(circle at ${cx}px ${cy}px, rgba(0,0,0,${Math.max(0, o / F).toFixed(3)}) 0px, transparent ${Math.max(o, .01)}px)`;
+    const v = [`url(assets/q.svg), ${glow}`, `${m.w}px ${m.h}px, 100% 100%`, `${m.x}px ${m.y}px, 0 0`, 'no-repeat, no-repeat'];
+    MASK.forEach((k, i) => { stage.style['mask' + k] = v[i]; stage.style['webkitMask' + k] = v[i]; });
+  };
+  async function bleed() {
+    const m = mask; mask = null;
+    const w = stage.clientWidth, h = stage.clientHeight, F = Math.max(w, h) * .3;
+    const cx = m.x + m.w / 2, cy = m.y + m.h / 2;
+    const R = Math.max(Math.hypot(cx, cy), Math.hypot(w - cx, cy), Math.hypot(cx, h - cy), Math.hypot(w - cx, h - cy));
+    await over(1600, t => paint(m, mix(-F, R, (1 - Math.cos(Math.PI * t)) / 2)));
+    MASK.forEach(k => { stage.style['mask' + k] = ''; stage.style['webkitMask' + k] = ''; });
   }
   const setHeld = v => {
     held = v; spent = 0;
@@ -202,50 +208,148 @@ h1 span{white-space:nowrap}
     const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
     events.forEach(e => addEventListener(e, skip, { once: true, passive: true }));
 
-    /* "40" sits in the middle of the page, the photographs sit in the space inside the 0 */
-    const box = hero.getBoundingClientRect(), k = Math.min(MARK / 187.3, box.width * .84 / 373.3);
-    const qy = (box.height - 224 * k) / 2 - 14;
-    const paired = (box.width - 373.3 * k) / 2 + 186 * k;
-    const put = ([x, y, w, h], c) => {
-      Object.assign(lens.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
-      lens.style.setProperty('--c', c + 'px');
+    /* The 40 in its own units, from the Instagram grid: 287.9 wide and 358.8 tall, the 4 at the
+       top left and the 0 starting at (100.6, 161.1), so the foot of the 4 stands in the 0's missing
+       corner. */
+    const P4 = 'M0 0H29.7V98.3H100.6V0H130.3V98.3H160V128H130.3V197.7H100.6V128H29.7c-3.93 0-7.67-1.53-10.43-4.3L4.3 108.73c-2.76-2.76-4.3-6.5-4.3-10.43Z';
+    /* The photograph in the 0 is held by three pieces, so its square bottom right corner can stretch
+       out into the tail of the logo's Q: the top and right side (as on the logo), the block that closes
+       the corner (it folds away), and the left side and base, whose end swings down into the tail.
+       m is 0 for the 0 and 1 for the Q. */
+    const P1 = 'M187.3,48.4v98.8h-29.7V58.9c0-4.8-1.9-9.4-5.3-12.8L141.2,35c-3.4-3.4-8-5.3-12.8-5.3H43.7V0h95.2c6.4,0,12.5,2.5,17,7l24.4,24.4C184.8,35.9,187.3,42,187.3,48.4z';
+    const block = m => `M157.6,146.7H187.3V${mix(168.6, 146.7, m).toFixed(2)}H157.6Z`;
+    const base = m => {
+      const p = (a, b) => `${mix(a[0], b[0], m).toFixed(2)},${mix(a[1], b[1], m).toFixed(2)}`;
+      return `M${p([187.3, 168.1], [187.3, 199.8])}L${p([187.3, 197.7], [169.7, 224])}L${p([138.3, 197.7], [138.3, 201.2])}` +
+        `C${p([135.2, 197.7], [135.2, 199])} 131.5,197.7 127.7,197.7H48.4c-6.4,0-12.5-2.5-17-7L7,166.4c-4.5-4.5-7-10.6-7-17V50.6h29.7v88.3` +
+        `c0,4.8,1.9,9.4,5.3,12.8l11.1,11.1c3.4,3.4,8,5.3,12.8,5.3H139.9C142.4,168.1 ${p([144.9, 168.1], [144.9, 168.9])} ${p([147, 168.1], [147, 170.4])}Z`;
     };
-    const notch = 30 * k;
-    let inside;
-    const place = qx => {                       // qx is where the 0 (later the Q) starts
-      inside = [qx + 28.7 * k, qy + 28.7 * k, 129.9 * k, 140.4 * k];
-      put(inside, notch);
-      mark.style.transform = `translate(${qx - 186 * k}px,${qy}px)`;
-    };
-    mark.setAttribute('width', 373.3 * k); mark.setAttribute('height', 224 * k);
-    place(paired);
-    year.style.top = qy + 224 * k + 20 + 'px';
 
-    const photos = [];
-    for (let y = FROM; y < TO; y++) { const im = new Image(); im.src = `assets/years/${y}.webp`; photos.push(im); }
-    load(0);
-    const end = $('img', slides[0]), final = new Image(); final.src = end.src; photos.push(final);
+    // small, in the middle of the page
+    const box = hero.getBoundingClientRect(), W = box.width, H = box.height;
+    const s = Math.min(H * .36 / 358.8, W * .44 / 287.9);
+    // the line under the 40: large enough to lead, and the 40 with it is centred as one block
+    await document.fonts.load('500 30px "Instrument Sans"').catch(() => {});
+    const words = $('.words', opening);
+    words.innerHTML = ['Architects', 'in', 'Guildford', 'since'].map(w => `<span>${w}</span>`).join(' ') + ' <span>1987</span>';
+    let fs = Math.round(Math.min(46, Math.max(22, W * .032)));
+    words.style.fontSize = `${fs}px`;
+    if (words.offsetWidth > W * .86) { fs = Math.floor(fs * W * .86 / words.offsetWidth); words.style.fontSize = `${fs}px`; }
+    const lw = words.offsetWidth, gap = Math.round(fs * .9);
+    const ox = (W - 287.9 * s) / 2, oy = (H - 358.8 * s - gap - fs) / 2, zx = ox + 100.6 * s, zy = oy + 161.1 * s;
+    const T4 = `translate(${ox} ${oy}) scale(${s})`, T0 = `translate(${zx} ${zy}) scale(${s})`;
+
+    /* The photographs are sized to their own number, so each reads as a building. Each number flicks
+       through a run of buildings from the forty years, one every 180ms, cut not faded, and lands on
+       its own: the 4 on the 1987 cottage, the 0 on the house that becomes the hero. When the Q grows,
+       the house grows with it into its place. */
+    const FLICK4 = [1989, 1992, 1995, 1998, 2001, 2004, 2007, 2010, 2013, 2016, 2019];
+    const FLICK0 = [1988, 1991, 1994, 1997, 2000, 2003, 2006, 2009, 2012, 2015, 2018, 2022];
+    const BEAT = 180;         // ms each photograph shows while flicking
+    const end = $('img', slides[0]), then = new Image();
+    then.src = 'assets/1987.webp';
+    const flicks = [...FLICK4, ...FLICK0].map(y => { const im = new Image(); im.src = `assets/years/${y}.webp`; return im.decode().catch(() => {}); });
+    await Promise.race([Promise.all([load(0), then.decode().catch(() => {}), ...flicks]), wait(4000), skipped]);
+    const cover = (iw, ih, [x, y, w, h], ax = 50, ay = 50) => {
+      const k = Math.max(w / iw, h / ih), cw = iw * k, ch = ih * k;
+      return [x + (w - cw) * ax / 100, y + (h - ch) * ay / 100, cw, ch];
+    };
+    const sr = stage.getBoundingClientRect();
     const [ax, ay] = getComputedStyle(end).objectPosition.split(' ').map(parseFloat);
-    const aim = t => final.style.objectPosition = `${mix(78, ax, t)}% ${mix(50, ay, t)}%`;
-    aim(0);
-    photos.forEach(im => { im.alt = ''; lens.append(im); im.ready = im.decode().catch(() => {}); });
-    let on = -1;
-    const turn = i => {
-      if (i === on) return;
-      on = i;
-      photos.forEach((p, n) => p.classList.toggle('on', n === i));
-      year.textContent = FROM + i;
-    };
+    const iw = end.naturalWidth || 1600, ih = end.naturalHeight || 1200, jw = then.naturalWidth || 800, jh = then.naturalHeight || 1200;
+    const r0 = cover(iw, ih, [sr.left - box.left, sr.top - box.top, sr.width, sr.height], ax, ay);
+    const Q0 = [zx, zy, 187.3 * s, 224 * s], Q4 = [ox, oy, 160 * s, 197.7 * s];
+    const still0 = cover(iw, ih, Q0, 70, 50), still4 = cover(jw, jh, Q4, 50, 30);
+    const run = (ys, box, c) => ys.map(y => `<image class="${c}" href="assets/years/${y}.webp" x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" preserveAspectRatio="xMidYMid slice" visibility="hidden"/>`).join('');
+    const at = ([x, y, w, h]) => `x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"`;
+    const place = (el, r) => ['x', 'y', 'width', 'height'].forEach((a, i) => el.setAttribute(a, r[i]));
 
-    await Promise.race([photos[0].ready, wait(3000), skipped]);
-    turn(0);
-    [lens, year, mark].forEach(el => el.animate({ opacity: [0, 1] }, { duration: 800, easing: 'ease-in-out', fill: 'forwards' }));
-    await Promise.race([Promise.all([wait(700), ...photos.map(p => p.ready)]), wait(6000), skipped]);
+    const logoSrc = fetch('assets/logo.svg').then(r => r.text()).catch(() => '');
+    const svg = $('svg', opening);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML =
+      `<defs><clipPath id="c4"><path transform="${T4}" d="${P4}"/></clipPath>` +
+      `<clipPath id="c0"><path class="z" transform="${T0}" d="${P1}"/><path class="z" id="k0" transform="${T0}" d="${block(0)}"/><path class="z" id="b0" transform="${T0}" d="${base(0)}"/></clipPath>` +
+      `<clipPath id="w4"><rect id="u4" x="-1" width="${W + 2}"/></clipPath><clipPath id="w0"><rect id="u0" x="-1" width="${W + 2}"/></clipPath></defs>` +
+      `<g id="g4" clip-path="url(#c4)" style="opacity:0"><g clip-path="url(#w4)"><image id="i4" href="${then.src}" ${at(still4)} visibility="hidden"/>${run(FLICK4, Q4, 'f4')}</g></g>` +
+      `<g id="g0" clip-path="url(#c0)" style="opacity:0"><g clip-path="url(#w0)"><image id="i0" href="${end.currentSrc || end.src}" ${at(still0)} visibility="hidden"/>${run(FLICK0, Q0, 'f0')}</g></g>` +
+      `<text id="t1" x="${ox + 287.9 * s + 8}" y="${oy + 358.8 * s}">years</text>` +
+      '';
+    const [u4, u0, t1, g4, i0, i4, k0, b0] = ['#u4', '#u0', '#t1', '#g4', '#i0', '#i4', '#k0', '#b0'].map(q => $(q, svg));
+    const zs = $$('.z', svg);
 
-    /* 1987 to 2027: one photograph a year, each held for the same time, cut not faded */
-    if (!quit) await over(RUN, t => turn(Math.min(TO - FROM, Math.floor(t * (TO - FROM + 1)))), () => quit);
+    const part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+    const out = (t, p = 3) => 1 - Math.pow(1 - t, p);
+    // a wipe rising up through a letter: the clip starts below it and its top edge climbs past it
+    const rise = (rect, top, bottom, e) => { const y = mix(bottom, top - 1, e); rect.setAttribute('y', y); rect.setAttribute('height', H - y + 1); };
+    const h4 = [oy, oy + 197.7 * s], h0 = [zy, zy + 224 * s];
+    const sine = t => (1 - Math.cos(Math.PI * t)) / 2;
 
-    if (!quit) await Promise.race([wait(HOLD), skipped]);
+    /* Four seconds: the years arrive first in their corners; then the 4 and the 0 fade up already
+       full of photographs, flicking through the years, and each lands on its own photograph. */
+    rise(u4, -H, -H, 1); rise(u0, -H, -H, 1);
+    const g0 = $('#g0', svg), f4 = [...$$('.f4', svg), i4], f0 = [...$$('.f0', svg), i0];
+    const flick = (list, n) => list.forEach((im, i) => im.setAttribute('visibility', i === Math.min(Math.max(n, 0), list.length - 1) ? 'visible' : 'hidden'));
+    /* The line comes first, on its own in the middle of the screen: the words blur into focus one
+       after another while the year, set apart at the end of the line, counts back from 2027 to
+       1987, and both finish together. Then the finished line glides down to its place under the
+       40 as the 40 fades up, and "years" settles in at the foot of the 0. */
+    const spans = [...words.children], year = spans.pop();
+    const lx = (W - lw) / 2, y0 = (H - fs) / 2, y1 = oy + 358.8 * s + gap;
+    const STEP = 280, FOCUS = 650, last = 250 + (spans.length - 1) * STEP + FOCUS;
+    year.textContent = 2027;
+    words.style.opacity = 1;
+    if (!quit) await over(4800, k => {
+      const t = k * 4800;
+      spans.forEach((w, i) => {
+        const p = part(t, 250 + i * STEP, 250 + i * STEP + FOCUS);
+        w.style.opacity = sine(p); w.style.filter = `blur(${(10 * (1 - out(p))).toFixed(2)}px)`;
+      });
+      const py = part(t, 0, 500);
+      year.style.opacity = sine(py); year.style.filter = `blur(${(10 * (1 - out(py))).toFixed(2)}px)`;
+      year.textContent = Math.round(2027 - 40 * inOut(part(t, 250, last)));
+      words.style.transform = `translate(${lx}px, ${y0 + (y1 - y0) * inOut(part(t, 1850, 2650))}px)`;
+      g4.style.opacity = sine(part(t, 2000, 2500));
+      g0.style.opacity = sine(part(t, 2200, 2700));
+      flick(f4, Math.floor((t - 2000) / BEAT));
+      flick(f0, Math.floor((t - 2200) / BEAT));
+      t1.style.opacity = sine(part(t, 2800, 3400));
+      t1.setAttribute('transform', `translate(${-6 * (1 - out(part(t, 2800, 3600)))} 0)`);
+    }, () => quit);
+    [...spans, year].forEach(w => { w.style.filter = 'none'; });
+
+    /* Then the 40 becomes the logo: the 4, the line and "years" drop away, the 0 glides to the
+       middle and closes into the Q, the Q turns orange, and the rest of the Quarry Architects
+       wordmark appears beside it. The logo's Q is drawn in the same units as the 0, so the
+       wordmark sits exactly where it does on the logo. Held for a couple of seconds. */
+    const sL = Math.min(s, W * .62 / 928), Lx = (W - 928 * sL) / 2, Ly = (H - 253.91 * sL) / 2;
+    const r = sL / s, tx = Lx - zx * r, ty = Ly - zy * r;
+    const doc = new DOMParser().parseFromString(await logoSrc, 'image/svg+xml');
+    const marks = [...doc.querySelectorAll('path, polygon, rect')].filter(e => !/eb5717/i.test(e.getAttribute('fill') || ''));
+    const wm = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    wm.style.opacity = 0;
+    wm.innerHTML = marks.map(e => e.outerHTML).join('');
+    svg.appendChild(wm);
+    const orange = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    [['x', -4 * W], ['y', -4 * H], ['width', 9 * W], ['height', 9 * H], ['fill', '#eb5717'], ['opacity', 0]].forEach(([a, v]) => orange.setAttribute(a, v));
+    $('#g0 > g', svg).appendChild(orange);
+    // the 0's own wipe clip is in its own units, which now move and shrink: open it right out
+    [['x', -10 * W], ['y', -10 * H], ['width', 20 * W], ['height', 20 * H]].forEach(([a, v]) => u0.setAttribute(a, v));
+    const t1o = +getComputedStyle(t1).opacity, wo = +getComputedStyle(words).opacity;
+    if (!quit) await over(4700, k => {
+      const t = k * 4700, drop = inOut(part(t, 0, 700)), fade = inOut(part(t, 0, 500));
+      g4.style.opacity = 1 - drop;
+      g4.setAttribute('transform', `translate(0 ${28 * drop})`);
+      t1.style.opacity = t1o * (1 - fade); words.style.opacity = wo * (1 - fade);
+      const e = inOut(part(t, 300, 1300)), rr = mix(1, r, e);
+      g0.setAttribute('transform', `translate(${mix(zx, Lx, e) - zx * rr} ${mix(zy, Ly, e) - zy * rr}) scale(${rr})`);
+      const m = inOut(part(t, 500, 1200));
+      k0.setAttribute('d', block(m)); b0.setAttribute('d', base(m));
+      orange.setAttribute('opacity', sine(part(t, 1100, 1700)));
+      const w = out(part(t, 1400, 2200));
+      wm.style.opacity = sine(part(t, 1400, 2000));
+      wm.setAttribute('transform', `translate(${Lx - 14 * (1 - w)} ${Ly}) scale(${sL})`);
+    }, () => quit);
     events.forEach(e => removeEventListener(e, skip));
 
     if (quit) {
@@ -254,36 +358,29 @@ h1 span{white-space:nowrap}
       return clear();
     }
 
-    /* 2027: the 40 heads for the logo, quick off the mark and easing gently into place. In the first
-       moments of the move, while it is travelling fastest, the 4 melts away, the 0 grows the Q's tail
-       and it warms to orange. Meanwhile the last photograph opens to fill its place. */
-    year.animate({ opacity: [1, 0] }, { duration: 300, easing: 'ease-in-out', fill: 'forwards' });
-    const s = stage.getBoundingClientRect(), to = $('.corner.l img').getBoundingClientRect();
-    const full = [s.left - box.left, s.top - box.top, s.width, s.height], from = inside.slice();
-    const shrink = to.width / 928.01 / k;
-    const x0 = paired - 186 * k, x1 = to.left - box.left - 186 * k * shrink, y1 = to.top - box.top;
-    const [four, zero, tail] = ['.four', '.zero', '.tail'].map(c => $(c, mark));
-    tail.style.display = 'inline'; tail.style.opacity = 0;
-    const glide = t => 1 - Math.pow(1 - t, 4);                        // rapid start, long soft landing
-    const part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
-    const carbon = [45, 45, 39], oxide = [235, 87, 23];
-    await Promise.all([
-      over(MOVE, t => {
-        const e = glide(t), m = part(t, .04, .26), c = part(t, .08, .4);
-        mark.style.transform = `translate(${mix(x0, x1, e)}px,${mix(qy, y1, e)}px) scale(${mix(1, shrink, e)})`;
-        four.style.opacity = zero.style.opacity = 1 - m;
-        tail.style.opacity = m;
-        mark.style.fill = `rgb(${carbon.map((v, i) => Math.round(mix(v, oxide[i], c)))})`;
-      }),
-      over(OPEN, t => {
-        const e = inOut(t), now = full.map((b, i) => mix(from[i], b, e));
-        put(now, notch * Math.min(now[2] / from[2], 4) * (1 - e));
-        aim(e);
-      })
-    ]);
-    begin();                                    // the logo block fades in exactly over the Q, then the words
-    await Promise.all([load(0), wait(1900)]);   // by now the same photograph is in place underneath
+    /* Then the logo hands over to the page. The wordmark fades, the Q glides to the middle of the
+       photograph's frame, and the orange clears to show the first building through it, in exactly
+       the place it has on the page. The page's own words and tabs come up around it. Nothing grows:
+       the building stays inside the Q until the first change, by a tab or by the slideshow, when it
+       bleeds out from the Q to fill the frame (see bleed above). */
+    const sx = sr.left - box.left, sy = sr.top - box.top;
+    const qx = sx + (sr.width - 187.3 * sL) / 2, qy = sy + (sr.height - 224 * sL) / 2;
+    const Tx = qx - zx * r, Ty = qy - zy * r;
+    const local = ([x, y]) => [(x - Tx) / r, (y - Ty) / r];
+    place(i0, [...local(r0), r0[2] / r, r0[3] / r]);   // hidden under the orange until it clears
+    i0.setAttribute('visibility', 'visible');
+    mask = { x: qx - sx, y: qy - sy, w: 187.3 * sL, h: 224 * sL };
+    paint(mask, null);
+    begin();                                   // the first building goes up underneath
+    await over(2000, t => {
+      wm.style.opacity = 1 - inOut(part(t, 0, .25));
+      const e = inOut(part(t, .1, .6));
+      g0.setAttribute('transform', `translate(${mix(tx, Tx, e)} ${mix(ty, Ty, e)}) scale(${r})`);
+      orange.setAttribute('opacity', 1 - sine(part(t, .65, .95)));
+    });
+    await opening.animate({ opacity: [1, 0] }, { duration: 700, easing: 'ease-in-out', fill: 'forwards' }).finished;
     clear();
+    spent = 0;                                 // the slideshow's clock starts now
   }
 
   still ? (clear(), begin()) : intro().catch(() => { clear(); begin(); });
