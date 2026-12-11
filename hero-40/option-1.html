@@ -26,7 +26,8 @@ button{appearance:none;border:0;background:none;color:inherit;font:inherit;text-
 .lens{position:absolute;overflow:hidden;opacity:0}
 .lens img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
 .lens img.on{visibility:visible}
-.mark{position:absolute;left:0;top:0;transform-origin:0 0;overflow:visible;fill:var(--oxide)}
+.mark{position:absolute;left:0;top:0;opacity:0;overflow:visible;transform-origin:0 0;fill:var(--carbon)}
+.mark .tail{display:none}
 .year{position:absolute;left:0;right:0;text-align:center;opacity:0;font:500 14px/1.2 "Instrument Sans",Arial,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 
 /* ---------- the words ---------- */
@@ -39,8 +40,8 @@ h1 span{white-space:nowrap}
 .tabs{display:flex;margin-top:clamp(16px,2.8vh,28px);height:68px}
 .tab{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center}
 .tab::before,.tab::after{content:"";position:absolute;left:0;right:20px;top:0;height:1px;background:currentColor;opacity:.2}
-.tab::after{opacity:1;transform:scaleX(0);transform-origin:left}
-.tab[aria-current=true]::after{transform:scaleX(var(--p,1))}
+.tab::after{opacity:0;transition:opacity .8s ease}
+.tab[aria-current=true]::after{opacity:1}
 .tab strong{font:500 16px/1.2 "Instrument Sans",Arial,sans-serif}
 .tab span{margin-top:3px;font-size:14px;line-height:1.25;color:var(--moss)}
 .pause{width:44px;height:44px;align-self:center;display:grid;place-items:center}
@@ -49,8 +50,7 @@ h1 span{white-space:nowrap}
 .pause[aria-pressed=true] .play{display:block}
 
 /* ---------- opening state ---------- */
-.ui{transition:opacity 1.1s ease .1s}
-.corner{transition:opacity .6s ease}
+.ui,.corner{transition:opacity 1s ease-in-out .15s}
 .intro .ui,.intro .corner{opacity:0;visibility:hidden}
 .intro .ui{transition:none}
 .over{z-index:7}
@@ -105,12 +105,15 @@ h1 span{white-space:nowrap}
 
   <div class="opening" aria-hidden="true">
     <div class="lens q-corner"></div>
-    <!-- The logo's Q. Each half is uncovered along its own stroke, finishing with the tail. -->
-    <svg class="mark" viewBox="0 0 187.3 224">
-      <mask id="m1" maskUnits="userSpaceOnUse" x="-20" y="-20" width="240" height="270"><path class="line" d="M43.7 14.85H136L172.45 51.3V147.2" fill="none" stroke="#fff" stroke-width="42"/></mask>
-      <mask id="m2" maskUnits="userSpaceOnUse" x="-20" y="-20" width="240" height="270"><path class="line" d="M14.85 50.6V147L50.7 182.9H135.5L180 215.2" fill="none" stroke="#fff" stroke-width="42"/></mask>
-      <path mask="url(#m1)" d="M187.3,48.4v98.8h-29.7V58.9c0-4.8-1.9-9.4-5.3-12.8L141.2,35c-3.4-3.4-8-5.3-12.8-5.3H43.7V0h95.2c6.4,0,12.5,2.5,17,7l24.4,24.4C184.8,35.9,187.3,42,187.3,48.4z"/>
-      <path mask="url(#m2)" d="M187.3,199.8L169.7,224l-31.4-22.8c-3.1-2.2-6.8-3.5-10.6-3.5H48.4c-6.4,0-12.5-2.5-17-7L7,166.4c-4.5-4.5-7-10.6-7-17V50.6h29.7v88.3c0,4.8,1.9,9.4,5.3,12.8l11.1,11.1c3.4,3.4,8,5.3,12.8,5.3h81c2.5,0,5,0.8,7.1,2.3L187.3,199.8z"/>
+    <!-- "40" drawn with the strokes and cuts of the logo's Q. The photographs run inside the 0.
+         At 2027 the 4 goes, the 0 gains the Q's tail, and only then does it turn orange. -->
+    <svg class="mark" viewBox="0 0 373.3 224">
+      <path class="four" d="M0 0H29.7V98.3H100.6V0H130.3V98.3H160V128H130.3V197.7H100.6V128H29.7c-3.93 0-7.67-1.53-10.43-4.3L4.3 108.73c-2.76-2.76-4.3-6.5-4.3-10.43Z"/>
+      <g transform="translate(186 0)">
+        <path d="M187.3,48.4v98.8h-29.7V58.9c0-4.8-1.9-9.4-5.3-12.8L141.2,35c-3.4-3.4-8-5.3-12.8-5.3H43.7V0h95.2c6.4,0,12.5,2.5,17,7l24.4,24.4C184.8,35.9,187.3,42,187.3,48.4z"/>
+        <path class="zero" d="M187.3,197.7H48.4c-6.4,0-12.5-2.5-17-7L7,166.4c-4.5-4.5-7-10.6-7-17V50.6h29.7v88.3c0,4.8,1.9,9.4,5.3,12.8l11.1,11.1c3.4,3.4,8,5.3,12.8,5.3H187.3ZM157.6,146.7H187.3V168.6H157.6Z"/>
+        <path class="tail" d="M187.3,199.8L169.7,224l-31.4-22.8c-3.1-2.2-6.8-3.5-10.6-3.5H48.4c-6.4,0-12.5-2.5-17-7L7,166.4c-4.5-4.5-7-10.6-7-17V50.6h29.7v88.3c0,4.8,1.9,9.4,5.3,12.8l11.1,11.1c3.4,3.4,8,5.3,12.8,5.3h81c2.5,0,5,0.8,7.1,2.3L187.3,199.8z"/>
+      </g>
     </svg>
     <div class="year">1987</div>
   </div>
@@ -121,9 +124,10 @@ h1 span{white-space:nowrap}
   /* One photograph per year: assets/years/1987.webp to 2026.webp. To change a year, replace its file.
      2027 is the hero photograph, and the only one that opens up. */
   const FROM = 1987, TO = 2027;
-  const RUN = 5600;        // ms to go from 1987 to 2027
-  const HOLD = 550;        // ms to rest on 2027 before it opens
-  const OPEN = 1700;       // ms for the last photograph to open and the Q to reach the logo
+  const RUN = 2800;        // ms to go from 1987 to 2027, at an even pace
+  const HOLD = 450;        // ms to rest on 2027 before it moves
+  const MOVE = 1100;       // ms for the 40 to reach the logo, turning into the Q on the way
+  const OPEN = 1500;       // ms for the last photograph to open
   const MARK = 196;        // width of the Q in pixels
   const SLIDE = 7500;      // ms per building afterwards
 
@@ -148,14 +152,13 @@ h1 span{white-space:nowrap}
     if (t !== ticket) return;
     at = i; spent = 0;
     slides.forEach((s, k) => s.classList.toggle('on', k === i));
-    tabs.forEach((b, k) => { b.setAttribute('aria-current', k === i); b.style.setProperty('--p', held ? 1 : 0); });
+    tabs.forEach((b, k) => b.setAttribute('aria-current', k === i));
     load((i + 1) % slides.length);
   }
   const setHeld = v => {
     held = v; spent = 0;
     pause.setAttribute('aria-pressed', v);
     pause.setAttribute('aria-label', v ? 'Play the slideshow' : 'Pause the slideshow');
-    tabs.forEach(b => b.style.setProperty('--p', v ? 1 : 0));
   };
   tabs.forEach((b, i) => b.addEventListener('click', () => { setHeld(true); show(i); }));
   pause.addEventListener('click', () => setHeld(!held));
@@ -166,7 +169,6 @@ h1 span{white-space:nowrap}
     const dt = Math.min(now - last, 60); last = now;
     if (!held && !busy && !document.hidden && at >= 0) {
       spent += dt;
-      tabs[at].style.setProperty('--p', Math.min(spent / SLIDE, 1));
       if (spent >= SLIDE) { spent = 0; show((at + 1) % slides.length); }
     }
     requestAnimationFrame(tick);
@@ -200,27 +202,24 @@ h1 span{white-space:nowrap}
     const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
     events.forEach(e => addEventListener(e, skip, { once: true, passive: true }));
 
-    /* the Q sits in the middle of the page, the photographs sit in the space inside it */
-    const k = MARK / 187.3, box = hero.getBoundingClientRect();
-    const qx = (box.width - MARK) / 2, qy = (box.height - 224 * k) / 2 - 14;
+    /* "40" sits in the middle of the page, the photographs sit in the space inside the 0 */
+    const box = hero.getBoundingClientRect(), k = Math.min(MARK / 187.3, box.width * .84 / 373.3);
+    const qy = (box.height - 224 * k) / 2 - 14;
+    const paired = (box.width - 373.3 * k) / 2 + 186 * k;
     const put = ([x, y, w, h], c) => {
       Object.assign(lens.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
       lens.style.setProperty('--c', c + 'px');
     };
-    const inside = [qx + 28.7 * k, qy + 28.7 * k, 129.9 * k, 140.4 * k], notch = 30 * k;
-    put(inside, notch);
-    mark.setAttribute('width', MARK); mark.setAttribute('height', 224 * k);
-    mark.style.transform = `translate(${qx}px,${qy}px)`;
+    const notch = 30 * k;
+    let inside;
+    const place = qx => {                       // qx is where the 0 (later the Q) starts
+      inside = [qx + 28.7 * k, qy + 28.7 * k, 129.9 * k, 140.4 * k];
+      put(inside, notch);
+      mark.style.transform = `translate(${qx - 186 * k}px,${qy}px)`;
+    };
+    mark.setAttribute('width', 373.3 * k); mark.setAttribute('height', 224 * k);
+    place(paired);
     year.style.top = qy + 224 * k + 20 + 'px';
-
-    /* the stroke is drawn a little further each year, ending with the tail */
-    const lines = $$('.line'), lengths = lines.map(l => l.getTotalLength()), total = lengths[0] + lengths[1];
-    const stroke = t => lines.forEach((l, i) => {
-      const drawn = Math.max(0, Math.min(lengths[i], t * total - (i ? lengths[0] : 0)));
-      l.style.strokeDasharray = `${drawn} 999`;
-      l.style.visibility = drawn ? 'visible' : 'hidden';
-    });
-    stroke(0);
 
     const photos = [];
     for (let y = FROM; y < TO; y++) { const im = new Image(); im.src = `assets/years/${y}.webp`; photos.push(im); }
@@ -240,15 +239,12 @@ h1 span{white-space:nowrap}
 
     await Promise.race([photos[0].ready, wait(3000), skipped]);
     turn(0);
-    [lens, year].forEach(el => el.animate({ opacity: [0, 1] }, { duration: 500, fill: 'forwards' }));
+    [lens, year, mark].forEach(el => el.animate({ opacity: [0, 1] }, { duration: 800, easing: 'ease-in-out', fill: 'forwards' }));
     await Promise.race([Promise.all([wait(700), ...photos.map(p => p.ready)]), wait(6000), skipped]);
 
-    /* 1987 to 2027: unhurried at each end, quicker through the middle */
-    if (!quit) await over(RUN, t => {
-      const p = .35 * t + .65 * t * t * (3 - 2 * t);
-      turn(Math.min(TO - FROM, Math.floor(p * (TO - FROM) + 1e-6)));
-      stroke(p);
-    }, () => quit);
+    /* 1987 to 2027: one photograph a year, each held for the same time, cut not faded */
+    if (!quit) await over(RUN, t => turn(Math.min(TO - FROM, Math.floor(t * (TO - FROM + 1)))), () => quit);
+
     if (!quit) await Promise.race([wait(HOLD), skipped]);
     events.forEach(e => removeEventListener(e, skip));
 
@@ -258,18 +254,34 @@ h1 span{white-space:nowrap}
       return clear();
     }
 
-    /* the last photograph opens to fill its place while the Q goes home to the logo */
-    $$('path[mask]', mark).forEach(p => p.setAttribute('mask', 'none'));
-    year.animate({ opacity: [1, 0] }, { duration: 350, fill: 'forwards' });
+    /* 2027: the 40 heads for the logo, quick off the mark and easing gently into place. In the first
+       moments of the move, while it is travelling fastest, the 4 melts away, the 0 grows the Q's tail
+       and it warms to orange. Meanwhile the last photograph opens to fill its place. */
+    year.animate({ opacity: [1, 0] }, { duration: 300, easing: 'ease-in-out', fill: 'forwards' });
     const s = stage.getBoundingClientRect(), to = $('.corner.l img').getBoundingClientRect();
-    const full = [s.left - box.left, s.top - box.top, s.width, s.height], shrink = to.width / 928.01 / k;
-    await over(OPEN, t => {
-      const e = inOut(t), now = full.map((b, i) => mix(inside[i], b, e));
-      put(now, notch * Math.min(now[2] / inside[2], 4) * (1 - e));
-      aim(e);
-      mark.style.transform = `translate(${mix(qx, to.left - box.left, e)}px,${mix(qy, to.top - box.top, e)}px) scale(${mix(1, shrink, e)})`;
-    });
-    begin();                                    // the logo block fades in exactly over the Q
+    const full = [s.left - box.left, s.top - box.top, s.width, s.height], from = inside.slice();
+    const shrink = to.width / 928.01 / k;
+    const x0 = paired - 186 * k, x1 = to.left - box.left - 186 * k * shrink, y1 = to.top - box.top;
+    const [four, zero, tail] = ['.four', '.zero', '.tail'].map(c => $(c, mark));
+    tail.style.display = 'inline'; tail.style.opacity = 0;
+    const glide = t => 1 - Math.pow(1 - t, 4);                        // rapid start, long soft landing
+    const part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+    const carbon = [45, 45, 39], oxide = [235, 87, 23];
+    await Promise.all([
+      over(MOVE, t => {
+        const e = glide(t), m = part(t, .04, .26), c = part(t, .08, .4);
+        mark.style.transform = `translate(${mix(x0, x1, e)}px,${mix(qy, y1, e)}px) scale(${mix(1, shrink, e)})`;
+        four.style.opacity = zero.style.opacity = 1 - m;
+        tail.style.opacity = m;
+        mark.style.fill = `rgb(${carbon.map((v, i) => Math.round(mix(v, oxide[i], c)))})`;
+      }),
+      over(OPEN, t => {
+        const e = inOut(t), now = full.map((b, i) => mix(from[i], b, e));
+        put(now, notch * Math.min(now[2] / from[2], 4) * (1 - e));
+        aim(e);
+      })
+    ]);
+    begin();                                    // the logo block fades in exactly over the Q, then the words
     await Promise.all([load(0), wait(1900)]);   // by now the same photograph is in place underneath
     clear();
   }
