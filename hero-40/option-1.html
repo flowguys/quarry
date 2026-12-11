@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quarry 40: option 1, forty years in the Q</title>
+<link rel="icon" href="assets/q.svg">
+<link rel="preload" href="assets/InstrumentSans-Medium.woff2" as="font" crossorigin>
+<link rel="preload" href="assets/years/1987.webp" as="image">
+<link rel="stylesheet" href="assets/quarry.css">
+<style>
+h1,p{margin:0}
+button{appearance:none;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+.hero{--pad:clamp(20px,2.8vw,48px);position:relative;height:100svh;min-height:600px;display:flex;flex-direction:column;background:var(--chalk)}
+
+/* ---------- the photograph: nothing laid over it ---------- */
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;isolation:isolate}
+/* the outgoing photo stays put underneath until the new one has fully faded in over it */
+.b{position:absolute;inset:0;z-index:0;opacity:0;visibility:hidden;transition:opacity 0s 1.8s,visibility 0s 1.8s}
+.b.on{z-index:1;opacity:1;visibility:visible;transition:opacity 1.8s ease-in-out,visibility 0s}
+.b img{width:100%;height:100%;display:block;object-fit:cover;object-position:var(--at,50% 50%)}
+
+/* ---------- opening: a small Q in the middle of an empty page, one photograph a year inside it ---------- */
+.opening{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.lens{position:absolute;overflow:hidden;opacity:0}
+.lens img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.lens img.on{visibility:visible}
+.mark{position:absolute;left:0;top:0;opacity:0;overflow:visible;transform-origin:0 0;fill:var(--carbon)}
+.mark .tail{display:none}
+.year{position:absolute;left:0;right:0;text-align:center;opacity:0;font:500 14px/1.2 "Instrument Sans",Arial,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+
+/* ---------- the words ---------- */
+.band{position:relative;padding:clamp(20px,3.2vh,32px) var(--pad) 0}
+.say{display:flex;align-items:center;justify-content:space-between;gap:20px 48px}
+h1{font:500 clamp(36px,4vw,76px)/1.04 "Instrument Sans",Arial,sans-serif;letter-spacing:-.035em}
+h1 span{white-space:nowrap}
+.sub{margin-top:.45em;font-size:clamp(16px,1.2vw,19px);line-height:1.45;color:var(--moss)}
+
+.tabs{display:flex;margin-top:clamp(16px,2.8vh,28px);height:68px}
+.tab{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center}
+.tab::before,.tab::after{content:"";position:absolute;left:0;right:20px;top:0;height:1px;background:currentColor;opacity:.2}
+.tab::after{opacity:0;transition:opacity .8s ease}
+.tab[aria-current=true]::after{opacity:1}
+.tab strong{font:500 16px/1.2 "Instrument Sans",Arial,sans-serif}
+.tab span{margin-top:3px;font-size:14px;line-height:1.25;color:var(--moss)}
+.pause{width:44px;height:44px;align-self:center;display:grid;place-items:center}
+.pause svg{width:12px;height:12px;fill:currentColor}
+.pause .play,.pause[aria-pressed=true] .stop{display:none}
+.pause[aria-pressed=true] .play{display:block}
+
+/* ---------- opening state ---------- */
+.ui,.corner{transition:opacity 1s ease-in-out .15s}
+.intro .ui,.intro .corner{opacity:0;visibility:hidden}
+.intro .ui{transition:none}
+.over{z-index:7}
+
+@media (max-width:820px){
+  .hero{min-height:640px}
+  .b img{object-position:var(--atm,50% 50%)}
+  .say{flex-direction:column;align-items:flex-start;gap:16px}
+  h1{font-size:clamp(36px,10.6vw,72px)}
+  h1 span{display:block}
+  .tabs{height:60px}
+  .tab{flex:1 1 auto}
+  .tab::before,.tab::after{right:6px}
+  .tab strong{font-size:15px}
+  .tab span{display:none}
+}
+@media (prefers-reduced-motion:reduce){.hero *{transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+
+<section class="hero intro" id="hero" aria-label="Quarry Architects, 40 years">
+  <div class="stage">
+    <div class="b" style="--at:50% 46%;--atm:72% 50%"><img alt="Timber and brick house in Guildford beside a long pool" data-src="live"></div>
+    <div class="b" style="--at:50% 34%"><img alt="New Barn School, a timber building with a covered way through its gable" data-src="learn"></div>
+    <div class="b" style="--at:50% 22%;--atm:52% 50%"><img alt="Welland House, brick apartments in Guildford with the lights on at dusk" data-src="develop"></div>
+    <div class="b" style="--at:50% 52%;--atm:38% 50%"><img alt="Young Epilepsy homes, a long tiled roof over tall windows" data-src="care"></div>
+    <div class="b" style="--at:50% 26%;--atm:46% 50%"><img alt="Stone estate cottage with carved gables" data-src="restore"></div>
+  </div>
+
+  <a class="corner l over" href="https://wearequarry.com/" aria-label="Quarry Architects home"><img src="assets/logo.svg" alt="" width="928" height="254"></a>
+  <!-- Stand-in for the menu that is already on the live site -->
+  <span class="corner r over" aria-hidden="true"><span class="burger"><i></i><i></i><i></i></span></span>
+
+  <div class="band">
+    <div class="say">
+      <div>
+        <h1 class="ui">Build with <span>40 years</span> behind you.</h1>
+        <p class="sub ui">Architects in Guildford since 1987.</p>
+      </div>
+      <p class="cta ui"><a class="btn q-corner" href="https://wearequarry.com/contact">Talk to an architect</a><a class="more" href="https://wearequarry.com/portfolio">See our buildings</a></p>
+    </div>
+    <div class="tabs ui" role="group" aria-label="Choose a building">
+      <button class="tab"><strong>Live</strong><span>Private house, Guildford</span></button>
+      <button class="tab"><strong>Learn</strong><span>New Barn School</span></button>
+      <button class="tab"><strong>Develop</strong><span>Welland House, Guildford</span></button>
+      <button class="tab"><strong>Care</strong><span>Young Epilepsy homes</span></button>
+      <button class="tab"><strong>Restore</strong><span>Estate cottage</span></button>
+      <button class="pause" aria-pressed="false" aria-label="Pause the slideshow"><svg viewBox="0 0 14 14" aria-hidden="true"><path class="stop" d="M1 0h4v14H1zM9 0h4v14H9z"/><path class="play" d="M2 0l11 7-11 7z"/></svg></button>
+    </div>
+  </div>
+
+  <div class="opening" aria-hidden="true">
+    <div class="lens q-corner"></div>
+    <!-- "40" drawn with the strokes and cuts of the logo's Q. The photographs run inside the 0.
+         At 2027 the 4 goes, the 0 gains the Q's tail, and only then does it turn orange. -->
+    <svg class="mark" viewBox="0 0 373.3 224">
+      <path class="four" d="M0 0H29.7V98.3H100.6V0H130.3V98.3H160V128H130.3V197.7H100.6V128H29.7c-3.93 0-7.67-1.53-10.43-4.3L4.3 108.73c-2.76-2.76-4.3-6.5-4.3-10.43Z"/>
+      <g transform="translate(186 0)">
+        <path d="M187.3,48.4v98.8h-29.7V58.9c0-4.8-1.9-9.4-5.3-12.8L141.2,35c-3.4-3.4-8-5.3-12.8-5.3H43.7V0h95.2c6.4,0,12.5,2.5,17,7l24.4,24.4C184.8,35.9,187.3,42,187.3,48.4z"/>
+        <path class="zero" d="M187.3,197.7H48.4c-6.4,0-12.5-2.5-17-7L7,166.4c-4.5-4.5-7-10.6-7-17V50.6h29.7v88.3c0,4.8,1.9,9.4,5.3,12.8l11.1,11.1c3.4,3.4,8,5.3,12.8,5.3H187.3ZM157.6,146.7H187.3V168.6H157.6Z"/>
+        <path class="tail" d="M187.3,199.8L169.7,224l-31.4-22.8c-3.1-2.2-6.8-3.5-10.6-3.5H48.4c-6.4,0-12.5-2.5-17-7L7,166.4c-4.5-4.5-7-10.6-7-17V50.6h29.7v88.3c0,4.8,1.9,9.4,5.3,12.8l11.1,11.1c3.4,3.4,8,5.3,12.8,5.3h81c2.5,0,5,0.8,7.1,2.3L187.3,199.8z"/>
+      </g>
+    </svg>
+    <div class="year">1987</div>
+  </div>
+</section>
+
+<script>
+(() => {
+  /* One photograph per year: assets/years/1987.webp to 2026.webp. To change a year, replace its file.
+     2027 is the hero photograph, and the only one that opens up. */
+  const FROM = 1987, TO = 2027;
+  const RUN = 2800;        // ms to go from 1987 to 2027, at an even pace
+  const HOLD = 450;        // ms to rest on 2027 before it moves
+  const MOVE = 1100;       // ms for the 40 to reach the logo, turning into the Q on the way
+  const OPEN = 1500;       // ms for the last photograph to open
+  const MARK = 196;        // width of the Q in pixels
+  const SLIDE = 7500;      // ms per building afterwards
+
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const hero = $('#hero'), stage = $('.stage'), opening = $('.opening'), lens = $('.lens'), mark = $('.mark'), year = $('.year');
+  const slides = $$('.b'), tabs = $$('.tab'), pause = $('.pause');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- buildings ---------- */
+  const small = innerWidth * Math.min(devicePixelRatio, 2) < 1000;
+  const load = i => {
+    const im = $('img', slides[i]);
+    if (!im.src) im.src = `assets/${im.dataset.src}${small ? '-m' : ''}.webp`;
+    return im.decode().catch(() => {});
+  };
+  let at = -1, spent = 0, last = 0, held = false, busy = false, live = false, ticket = 0;
+
+  async function show(i) {
+    if (i === at) return;
+    const t = ++ticket;
+    await load(i);
+    if (t !== ticket) return;
+    at = i; spent = 0;
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    tabs.forEach((b, k) => b.setAttribute('aria-current', k === i));
+    load((i + 1) % slides.length);
+  }
+  const setHeld = v => {
+    held = v; spent = 0;
+    pause.setAttribute('aria-pressed', v);
+    pause.setAttribute('aria-label', v ? 'Play the slideshow' : 'Pause the slideshow');
+  };
+  tabs.forEach((b, i) => b.addEventListener('click', () => { setHeld(true); show(i); }));
+  pause.addEventListener('click', () => setHeld(!held));
+  $('.say').addEventListener('focusin', () => busy = true);
+  $('.say').addEventListener('focusout', () => busy = false);
+
+  function tick(now) {
+    const dt = Math.min(now - last, 60); last = now;
+    if (!held && !busy && !document.hidden && at >= 0) {
+      spent += dt;
+      if (spent >= SLIDE) { spent = 0; show((at + 1) % slides.length); }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function begin() {
+    if (live) return;
+    live = true; last = performance.now();
+    if (still) setHeld(true);
+    hero.classList.remove('intro');
+    show(0); requestAnimationFrame(tick);
+  }
+  const clear = () => opening.style.display = 'none';
+
+  /* ---------- opening ---------- */
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const inOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const mix = (a, b, t) => a + (b - a) * t;
+  const over = (ms, draw, stopped = () => false) => new Promise(done => {
+    const t0 = performance.now();
+    (function frame(now) {
+      const t = Math.max(0, Math.min(1, (now - t0) / ms));
+      if (stopped()) return done();
+      draw(t);
+      t < 1 ? requestAnimationFrame(frame) : done();
+    })(t0);
+  });
+
+  async function intro() {
+    let quit = false, skip; const skipped = new Promise(r => skip = () => { quit = true; r(); });
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+    events.forEach(e => addEventListener(e, skip, { once: true, passive: true }));
+
+    /* "40" sits in the middle of the page, the photographs sit in the space inside the 0 */
+    const box = hero.getBoundingClientRect(), k = Math.min(MARK / 187.3, box.width * .84 / 373.3);
+    const qy = (box.height - 224 * k) / 2 - 14;
+    const paired = (box.width - 373.3 * k) / 2 + 186 * k;
+    const put = ([x, y, w, h], c) => {
+      Object.assign(lens.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+      lens.style.setProperty('--c', c + 'px');
+    };
+    const notch = 30 * k;
+    let inside;
+    const place = qx => {                       // qx is where the 0 (later the Q) starts
+      inside = [qx + 28.7 * k, qy + 28.7 * k, 129.9 * k, 140.4 * k];
+      put(inside, notch);
+      mark.style.transform = `translate(${qx - 186 * k}px,${qy}px)`;
+    };
+    mark.setAttribute('width', 373.3 * k); mark.setAttribute('height', 224 * k);
+    place(paired);
+    year.style.top = qy + 224 * k + 20 + 'px';
+
+    const photos = [];
+    for (let y = FROM; y < TO; y++) { const im = new Image(); im.src = `assets/years/${y}.webp`; photos.push(im); }
+    load(0);
+    const end = $('img', slides[0]), final = new Image(); final.src = end.src; photos.push(final);
+    const [ax, ay] = getComputedStyle(end).objectPosition.split(' ').map(parseFloat);
+    const aim = t => final.style.objectPosition = `${mix(78, ax, t)}% ${mix(50, ay, t)}%`;
+    aim(0);
+    photos.forEach(im => { im.alt = ''; lens.append(im); im.ready = im.decode().catch(() => {}); });
+    let on = -1;
+    const turn = i => {
+      if (i === on) return;
+      on = i;
+      photos.forEach((p, n) => p.classList.toggle('on', n === i));
+      year.textContent = FROM + i;
+    };
+
+    await Promise.race([photos[0].ready, wait(3000), skipped]);
+    turn(0);
+    [lens, year, mark].forEach(el => el.animate({ opacity: [0, 1] }, { duration: 800, easing: 'ease-in-out', fill: 'forwards' }));
+    await Promise.race([Promise.all([wait(700), ...photos.map(p => p.ready)]), wait(6000), skipped]);
+
+    /* 1987 to 2027: one photograph a year, each held for the same time, cut not faded */
+    if (!quit) await over(RUN, t => turn(Math.min(TO - FROM, Math.floor(t * (TO - FROM + 1)))), () => quit);
+
+    if (!quit) await Promise.race([wait(HOLD), skipped]);
+    events.forEach(e => removeEventListener(e, skip));
+
+    if (quit) {
+      begin();
+      await opening.animate({ opacity: [1, 0] }, { duration: 400, fill: 'forwards' }).finished;
+      return clear();
+    }
+
+    /* 2027: the 40 heads for the logo, quick off the mark and easing gently into place. In the first
+       moments of the move, while it is travelling fastest, the 4 melts away, the 0 grows the Q's tail
+       and it warms to orange. Meanwhile the last photograph opens to fill its place. */
+    year.animate({ opacity: [1, 0] }, { duration: 300, easing: 'ease-in-out', fill: 'forwards' });
+    const s = stage.getBoundingClientRect(), to = $('.corner.l img').getBoundingClientRect();
+    const full = [s.left - box.left, s.top - box.top, s.width, s.height], from = inside.slice();
+    const shrink = to.width / 928.01 / k;
+    const x0 = paired - 186 * k, x1 = to.left - box.left - 186 * k * shrink, y1 = to.top - box.top;
+    const [four, zero, tail] = ['.four', '.zero', '.tail'].map(c => $(c, mark));
+    tail.style.display = 'inline'; tail.style.opacity = 0;
+    const glide = t => 1 - Math.pow(1 - t, 4);                        // rapid start, long soft landing
+    const part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+    const carbon = [45, 45, 39], oxide = [235, 87, 23];
+    await Promise.all([
+      over(MOVE, t => {
+        const e = glide(t), m = part(t, .04, .26), c = part(t, .08, .4);
+        mark.style.transform = `translate(${mix(x0, x1, e)}px,${mix(qy, y1, e)}px) scale(${mix(1, shrink, e)})`;
+        four.style.opacity = zero.style.opacity = 1 - m;
+        tail.style.opacity = m;
+        mark.style.fill = `rgb(${carbon.map((v, i) => Math.round(mix(v, oxide[i], c)))})`;
+      }),
+      over(OPEN, t => {
+        const e = inOut(t), now = full.map((b, i) => mix(from[i], b, e));
+        put(now, notch * Math.min(now[2] / from[2], 4) * (1 - e));
+        aim(e);
+      })
+    ]);
+    begin();                                    // the logo block fades in exactly over the Q, then the words
+    await Promise.all([load(0), wait(1900)]);   // by now the same photograph is in place underneath
+    clear();
+  }
+
+  still ? (clear(), begin()) : intro().catch(() => { clear(); begin(); });
+})();
+</script>
+</body>
+</html>

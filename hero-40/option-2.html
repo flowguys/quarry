@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quarry 40: option 2, the shape that pulls you down</title>
+<link rel="icon" href="assets/q.svg">
+<link rel="preload" href="assets/InstrumentSans-Medium.woff2" as="font" crossorigin>
+<link rel="stylesheet" href="assets/quarry.css">
+<style>
+h1,p{margin:0}
+
+/* The section is taller than the screen. The photograph's tail runs on past the fold. */
+.crisp-header{--pad:clamp(20px,2.8vw,48px);--screen:max(100svh,600px);position:relative;height:var(--tall,150svh);background:var(--chalk);overflow:hidden}
+.crisp-header.is--loading{height:var(--screen)}
+.crisp-header.is--hidden{visibility:hidden}
+
+/* ---------- the photograph, cropped by the Q enlarged until it runs off the screen ---------- */
+.stage{position:absolute;inset:0 0 auto;height:var(--tall,150svh)}
+.crisp-header__slider{position:absolute;inset:0;display:grid;overflow:hidden;clip-path:var(--q)}
+.crisp-header.is--loading .crisp-header__slider{visibility:hidden}
+.crisp-header__slider-slide{grid-area:1/1;position:relative;overflow:hidden;visibility:hidden}
+.crisp-header__slider-slide.is--current{visibility:inherit}
+/* Each photograph is shown whole, sized to fit the open part of the crop. Behind it the same photograph,
+   mirrored outwards and softly blurred, fills the rest of the shape, and the sharp one's left and lower
+   edges melt into it. The sizes are worked out in the script. */
+.sharp{position:absolute;left:var(--x);top:var(--y,0);width:var(--w);height:var(--h);max-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl,0px)),linear-gradient(#000 calc(100% - var(--fb,0px)),transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 var(--fl,0px)),linear-gradient(#000 calc(100% - var(--fb,0px)),transparent);
+  mask-composite:intersect}
+.soft{position:absolute;filter:blur(36px) saturate(.9)}
+.slide-in{position:absolute;inset:0;transform-origin:70% 35%}
+
+/* Logo and menu corners take the same cut */
+.corner{--c:30px;--a:calc(var(--c) * .81);--b:calc(var(--c) * .65);--d:calc(var(--c) * .145);--e:calc(var(--c) * .04)}
+.corner.l{clip-path:polygon(0 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--e)) calc(100% - var(--a)),calc(100% - var(--d)) calc(100% - var(--b)),calc(100% - var(--b)) calc(100% - var(--d)),calc(100% - var(--a)) calc(100% - var(--e)),calc(100% - var(--c)) 100%,0 100%)}
+
+/* ---------- the words: nothing else on the first screen ---------- */
+.fold{position:absolute;inset:0 0 auto;height:var(--view,var(--screen));pointer-events:none}
+/* kept small and quiet so the photograph leads: one line, one button, five dots */
+.words{position:absolute;left:0;bottom:0;padding:clamp(20px,3.4vh,36px) var(--pad) clamp(22px,4vh,40px);pointer-events:auto}
+h1{width:max-content;font:500 clamp(24px,2.2vw,36px)/1.15 "Instrument Sans",Arial,sans-serif;letter-spacing:-.02em}
+.act{display:flex;align-items:center;gap:16px clamp(20px,2vw,32px);margin-top:clamp(16px,2.4vh,22px)}
+.act .cta{font-size:15px}
+.act .cta .btn{--c:14px;padding:14px 20px}
+.act .cta .btn:hover,.act .cta .btn:focus-visible{--c:18px}
+.dots{display:flex;margin-left:-4px}
+.dots button{appearance:none;border:0;background:none;padding:0;width:24px;height:44px;display:grid;place-items:center;cursor:pointer;color:inherit}
+.dots button::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.24;transition:opacity .4s}
+.dots button:hover::before{opacity:.6}
+.dots .is--current::before{opacity:1}
+.dots button:focus-visible{outline-offset:-4px}
+
+/* ---------- opening: one small photograph, the year beneath it, then it opens ---------- */
+.crisp-loader{display:none;position:absolute;inset:0 0 auto;height:var(--screen);justify-content:center;align-items:center;overflow:hidden;font-size:clamp(12px,1.1vw,20px)}
+.is--loading .crisp-loader{display:flex}
+.crisp-loader__media{position:relative;flex:none;width:10em;height:10em;opacity:0;clip-path:var(--q-loader)}
+.year-at{position:absolute;left:50%;top:calc(50% + 5em + 20px);transform:translateX(-50%)}
+.year{opacity:0;font:500 14px/1.2 "Instrument Sans",Arial,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+
+@media (max-width:820px){
+  .crisp-header{--screen:max(100svh,560px)}
+  h1{font-size:clamp(22px,6.4vw,30px)}
+  h1 span{display:block}
+  .words{padding-bottom:18px}
+  .dots{margin-left:-6px}
+}
+@media (max-width:359px){.dots button{width:20px}}
+</style>
+</head>
+<body>
+<main>
+<section class="crisp-header is--loading is--hidden" aria-label="Quarry Architects, 40 years">
+  <div class="stage">
+    <div class="crisp-header__slider">
+      <div class="crisp-header__slider-slide is--current"><canvas class="soft" aria-hidden="true"></canvas><img class="sharp" src="assets/live.webp" alt="Timber and brick house in Guildford beside a long pool" draggable="false"></div>
+      <div class="crisp-header__slider-slide"><canvas class="soft" aria-hidden="true"></canvas><img class="sharp" src="assets/learn.webp" alt="New Barn School, a timber building with a covered way through its gable" draggable="false"></div>
+      <div class="crisp-header__slider-slide"><canvas class="soft" aria-hidden="true"></canvas><img class="sharp" src="assets/develop.webp" alt="Welland House, brick apartments in Guildford with the lights on at dusk" draggable="false"></div>
+      <div class="crisp-header__slider-slide"><canvas class="soft" aria-hidden="true"></canvas><img class="sharp" src="assets/care.webp" alt="Young Epilepsy homes, a long tiled roof over tall windows" draggable="false"></div>
+      <div class="crisp-header__slider-slide"><canvas class="soft" aria-hidden="true"></canvas><img class="sharp" src="assets/restore.webp" alt="Stone estate cottage with carved gables" draggable="false"></div>
+    </div>
+  </div>
+
+  <!-- Opening: one small photograph, still, with the year counting quietly underneath. Then it opens. -->
+  <div class="crisp-loader" aria-hidden="true">
+    <div class="crisp-loader__media"><canvas class="soft"></canvas><img class="sharp" src="assets/live.webp" alt=""></div>
+    <div class="year-at"><div class="year">1987</div></div>
+  </div>
+
+  <a href="https://wearequarry.com/" class="corner l" aria-label="Quarry Architects home"><img src="assets/logo.svg" alt="" width="928" height="254"></a>
+  <!-- Stand-in for the menu that is already on the live site -->
+  <span class="corner r" aria-hidden="true"><span class="burger"><i></i><i></i><i></i></span></span>
+
+  <div class="fold">
+    <div class="words">
+      <h1><span>Build with 40 years</span> <span>behind you.</span></h1>
+      <div class="act">
+        <p class="cta"><a class="btn q-corner" href="https://wearequarry.com/contact">Talk to an architect</a></p>
+        <div class="dots" role="group" aria-label="Choose a building">
+          <button class="is--current" aria-current="true" aria-label="Private house, Guildford"></button>
+          <button aria-label="New Barn School"></button>
+          <button aria-label="Welland House, Guildford"></button>
+          <button aria-label="Young Epilepsy homes"></button>
+          <button aria-label="Estate cottage"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
+<script>
+const header = document.querySelector('.crisp-header');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SHOW = 8;            // seconds each photograph stays before the next one
+const TAIL = 22.8 / 31.4;  // the fall of the tail on the logo's Q, about 36 degrees
+const clamp = (lo, hi, v) => Math.max(lo, Math.min(hi, v));
+const mix = (a, b, t) => a + (b - a) * t;
+
+/* ---------- the crop ----------
+   One outline, taken from the lower half of the logo's Q: the 45 degree cut on the left,
+   the flat base, then the tail dropping away to the right. Everything is in pixels.
+   left, cut   where the left cut starts and how big it is
+   base        height of the flat edge
+   run, slope  where the tail leaves the base and how steeply it falls
+   bend        how soft that turn is
+   notch       size of the small cut top right, only there while the picture is small */
+function outline(w, { left, cut, base, run, slope, bend, notch }) {
+  const n = v => v.toFixed(2), p = (x, y) => n(x) + ' ' + n(y);
+  const l = k => left + cut * k, b = k => base - cut * k;              // left cut, at the logo's proportions
+  const r = k => w - notch * k, t = k => notch * k;                    // top right cut, same proportions
+  const len = Math.hypot(1, slope), tx = bend / len, ty = bend * slope / len;
+  const reach = Math.max(w, run + tx) + 1;
+  return `path("M${p(left, 0)}L${p(r(1), 0)}C${p(r(.868), 0)} ${p(r(.742), t(.052))} ${p(r(.649), t(.145))}` +
+    `L${p(r(.145), t(.649))}C${p(r(.052), t(.742))} ${p(w, t(.868))} ${p(w, t(1))}` +
+    `L${p(reach, t(1))}L${p(reach, base + slope * (reach - run))}L${p(run + tx, base + ty)}` +
+    `C${p(run + tx * .45, base + ty * .45)} ${p(run - bend * .45, base)} ${p(run - bend, base)}L${p(l(1), base)}` +
+    `C${p(l(.868), base)} ${p(l(.742), b(.052))} ${p(l(.649), b(.145))}L${p(l(.145), b(.649))}C${p(l(.052), b(.742))} ${p(left, b(.868))} ${p(left, b(1))}Z")`;
+}
+
+let W, H, tall, hero, fits = [];
+const FADE = .14;          // how much of the sharp photograph's left and lower edges melts into the soft one
+const SPILL = 90;          // the soft layer runs this far past the frame, so its blurred edges never show
+const slides = [...header.querySelectorAll('.crisp-header__slider-slide')];
+const words = header.querySelector('.words');
+
+function measure() {
+  W = header.clientWidth;
+  header.style.removeProperty('--view');
+  H = header.querySelector('.fold').offsetHeight;
+  const narrow = W <= 820;
+  const left = -W * .07, cut = W * .22, bend = W * (narrow ? .1 : .07);
+  // The flat edge sits above the words, but never lower than a 4:3 photograph needs at full width.
+  // On a narrow screen that brings the words up under the photograph, and the section ends just
+  // below them, so the next part of the page follows straight on instead of a gap.
+  const free = H - words.offsetHeight;
+  const base = Math.min(free, Math.ceil(W * .75 * (1 - FADE) + cut + left));
+  if (base < free) { H = Math.ceil(base + words.offsetHeight); header.style.setProperty('--view', H + 'px'); }
+  const line = header.querySelector('h1').offsetLeft + header.querySelector('h1').offsetWidth;
+  const run = narrow ? Math.max(W * .66, line + bend * .4) : Math.max(W * .47, line + bend * .6);
+  // the tail always falls at the angle of the tail on the logo's Q, on every screen
+  tall = Math.ceil(Math.max(H, base + TAIL * (W - run)));
+  hero = { left, cut, base, run, slope: TAIL, bend, notch: 0 };
+  header.style.setProperty('--tall', tall + 'px');
+  header.style.setProperty('--q', outline(W, hero));
+  fits = slides.map(s => paint(s.querySelector('.sharp'), s.querySelector('.soft')));
+  const lead = header.querySelector('.crisp-loader__media');
+  if (lead) paint(lead.querySelector('.sharp'), lead.querySelector('.soft'), true);
+}
+
+// is this point inside the open part of the crop?
+function inside(x, y) {
+  const { left, cut, base, run, bend } = hero;
+  if (y <= base) return x >= (y < base - cut ? left : left + y - (base - cut));
+  return y <= tall && x >= run + bend + (y - base) / TAIL;
+}
+// the largest size at which the whole photograph sits in the open part, against the top right
+function fit(a) {
+  const ok = h => {
+    const w = h * a, x = W - w, sure = h * (1 - FADE);
+    return inside(x > .5 ? x + w * FADE * .5 : x, sure) && inside(W, sure);
+  };
+  let h = W / a;
+  if (!ok(h)) { let lo = 40, hi = h; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; ok(m) ? lo = m : hi = m; } h = lo; }
+  const w = h * a, x = W - w;
+  return { x, y: 0, w, h, fl: x > .5 ? w * FADE : 0, fb: h * FADE };
+}
+// place the sharp photograph, then draw the soft one: the photograph repeated outwards, every other copy
+// mirrored so each edge meets itself, drawn small and blurred
+function paint(img, canvas, loader) {
+  const a = (img.naturalWidth / img.naturalHeight) || 1.5, f = fit(a);
+  if (!loader) Object.entries({ x: f.x, y: f.y, w: f.w, h: f.h, fl: f.fl, fb: f.fb }).forEach(([k, v]) => img.style.setProperty('--' + k, v + 'px'));
+  const q = .125, cw = W + SPILL * 2, ch = tall + SPILL * 2;
+  canvas.width = Math.ceil(cw * q); canvas.height = Math.ceil(ch * q);
+  Object.assign(canvas.style, loader
+    ? { left: -SPILL / W * 100 + '%', top: -SPILL / tall * 100 + '%', width: cw / W * 100 + '%', height: ch / tall * 100 + '%' }
+    : { left: -SPILL + 'px', top: -SPILL + 'px', width: cw + 'px', height: ch + 'px' });
+  const draw = () => {
+    const c = canvas.getContext('2d');
+    c.setTransform(q, 0, 0, q, SPILL * q, SPILL * q);
+    for (let i = Math.floor((-SPILL - f.x) / f.w); f.x + i * f.w < W + SPILL; i++)
+      for (let j = Math.floor(-SPILL / f.h); j * f.h < tall + SPILL; j++) {
+        c.save();
+        c.translate(f.x + i * f.w + (i & 1 ? f.w : 0), j * f.h + (j & 1 ? f.h : 0));
+        c.scale(i & 1 ? -1 : 1, j & 1 ? -1 : 1);
+        c.drawImage(img, 0, 0, f.w, f.h);
+        c.restore();
+      }
+  };
+  img.complete && img.naturalWidth ? draw() : img.addEventListener('load', () => measure(), { once: true });
+  return f;
+}
+
+// the opening: a small square with two notched corners, becoming the hero crop as it grows,
+// while the photograph inside goes from filling the square to sitting whole in its place
+function grow(w, h, t, notch) {
+  const e = t * t * (3 - 2 * t), k = w / W;
+  header.style.setProperty('--q-loader', outline(w, {
+    left: mix(0, hero.left * k, e), cut: mix(notch, hero.cut * k, e),
+    base: mix(h, hero.base * h / tall, e), run: mix(w, hero.run * k, e),
+    slope: TAIL, bend: mix(0, hero.bend * k, e), notch: mix(notch, 0, e)
+  }));
+  const f = fits[0], a = f.w / f.h, img = header.querySelector('.crisp-loader__media .sharp');
+  const cw = Math.max(w, h * a), tw = f.w * k;
+  const from = { x: (w - cw) * .62, y: (h - cw / a) / 2, w: cw, h: cw / a };
+  const to = { x: w - tw, y: 0, w: tw, h: tw / a };
+  for (const key in from) img.style.setProperty('--' + key, mix(from[key], to[key], e) + 'px');
+  img.style.setProperty('--fl', f.fl * k * e + 'px');
+  img.style.setProperty('--fb', f.fb * k * e + 'px');
+}
+addEventListener('resize', measure);
+
+/* ---------- opening: one thing moves at a time ---------- */
+function opening(done) {
+  const loader = header.querySelector('.crisp-loader'), yearEl = header.querySelector('.year');
+  const lead = header.querySelector('.crisp-loader__media');
+  const small = lead.offsetWidth, notch = small * .15;
+  const crop = () => grow(lead.offsetWidth, lead.offsetHeight, clamp(0, 1, (lead.offsetWidth - small) / (W - small)), notch);
+  const year = { value: 1987 };
+  crop();
+
+  const calm = 'power1.inOut', open = 'power3.inOut';
+  const tl = gsap.timeline({ onComplete: done });
+  tl.set('.corner, .words', { autoAlpha: 0 }, 0);
+  // the photograph and the year settle in, and the photograph stays still
+  tl.to([lead, yearEl], { opacity: 1, duration: .8, ease: calm }, 0);
+  // the year counts at an even pace, the digits simply change
+  tl.to(year, { value: 2027, duration: 3, ease: 'none', onUpdate: () => yearEl.textContent = Math.floor(year.value) }, .6);
+  tl.add('open', '+=.6');
+  tl.to(yearEl, { opacity: 0, duration: .5, ease: calm }, 'open');
+  tl.to(lead, { width: () => W, height: () => tall, duration: 2.2, ease: open, onUpdate: crop }, 'open');
+  tl.to(loader, { height: () => tall, duration: 2.2, ease: open }, 'open');
+  // the words, logo and menu arrive together once the photograph has settled
+  tl.to('.corner, .words', { autoAlpha: 1, duration: 1, ease: calm }, 'open+=1.9');
+}
+
+/* ---------- one photograph at a time ----------
+   The next photograph is uncovered by a single edge at 45 degrees, the angle of the cut on the Q,
+   sweeping across the frame. As it is uncovered it settles back from a slight zoom, and the one
+   it replaces drifts a little the other way. One movement, nothing else. */
+function slideshow() {
+  const dots = [...header.querySelectorAll('.dots button')];
+  // each photograph and its soft layer sit together in one frame, so they zoom and drift as one
+  const frames = slides.map(s => { const f = document.createElement('div'); f.className = 'slide-in'; f.append(...s.childNodes); s.append(f); return f; });
+  let current = 0, moving = false, auto = !still, timer, sweep;
+
+  // the part of the frame already uncovered: everything past a 45 degree line that crosses x = c at the top
+  const uncovered = (c, dir) => {
+    const far = W + tall + 10;
+    return dir > 0
+      ? `polygon(${c}px 0, ${far}px 0, ${far}px ${tall}px, ${c + tall}px ${tall}px)`
+      : `polygon(${-far}px 0, ${c}px 0, ${c + tall}px ${tall}px, ${-far}px ${tall}px)`;
+  };
+
+  function go(next, dir = 1) {
+    if (moving) sweep.progress(1);       // a click part way through finishes the sweep, then moves on
+    if (next === current) return;
+    const previous = current; current = next; moving = true;
+    const incoming = slides[next], outgoing = slides[previous];
+    incoming.classList.add('is--current');
+    dots.forEach((d, i) => { d.classList.toggle('is--current', i === next); d.setAttribute('aria-current', i === next); });
+    const edge = { c: dir > 0 ? W : -tall };
+    gsap.set(incoming, { zIndex: 1 });
+    sweep = gsap.timeline({
+      defaults: { duration: still ? 0 : 1.6, ease: 'power3.inOut' },
+      onComplete() {
+        outgoing.classList.remove('is--current');
+        gsap.set(incoming, { clearProps: 'zIndex,clipPath' });
+        gsap.set(frames[previous], { clearProps: 'transform' });
+        moving = false; queue();
+      }
+    })
+      .to(edge, { c: dir > 0 ? -tall : W, onUpdate: () => incoming.style.clipPath = uncovered(edge.c, dir) }, 0)
+      .fromTo(frames[next], { scale: 1.12, xPercent: dir * 4 }, { scale: 1, xPercent: 0, duration: still ? 0 : 2.1, ease: 'power3.out' }, 0)
+      .to(frames[previous], { xPercent: -dir * 6 }, 0);
+    incoming.style.clipPath = uncovered(edge.c, dir);
+  }
+  function queue() {
+    clearTimeout(timer);
+    if (auto) timer = setTimeout(() => document.hidden || header.querySelector('.words').contains(document.activeElement) ? queue() : go((current + 1) % slides.length, 1), SHOW * 1000);
+  }
+  // choosing a photograph stops them changing on their own; the sweep runs the way of the dot chosen
+  dots.forEach((d, i) => d.addEventListener('click', () => { auto = false; clearTimeout(timer); go(i, i > current ? 1 : -1); }));
+  return queue;
+}
+
+document.fonts.ready.then(() => {
+  measure();
+  const finish = () => { header.classList.remove('is--loading'); measure(); };
+  header.classList.remove('is--hidden');
+  if (!window.gsap) return finish();     // if the animation library cannot load, show the finished page
+  const start = slideshow();
+  if (still || scrollY > 0) { finish(); return start(); }
+  opening(() => { finish(); start(); });
+});
+</script>
+</body>
+</html>
